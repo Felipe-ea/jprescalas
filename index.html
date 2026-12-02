@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Escala de Culto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --warning-soft: #fffbeb;
+      --warning-text: #b45309;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px 28px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0 12px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .icon-btn.hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .brand {
+      text-align: center;
+      flex: 1;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .step-counter {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-header {
+      margin-bottom: 18px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .step-subtitle {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .input {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Chips / Quick actions */
+    .chips-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .chip-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .chip-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      transition: background 0.15s, transform 0.1s, border-color 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: var(--success-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #eef2f6;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1.5px dashed var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+      width: auto;
+    }
+
+    .spacer {
+      flex: 1;
+    }
+
+    /* People list */
+    .people-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .text-link-btn:hover {
+      background: var(--primary-soft);
+    }
+
+    .people-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .person-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .person-btn {
+      flex: 1;
+      min-height: 56px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+
+    .person-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-alt);
+    }
+
+    .person-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .person-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .local-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--warning-text);
+      background: var(--warning-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .check-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .delete-btn {
+      width: 52px;
+      min-height: 56px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .delete-btn.local {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-soft);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 20px 14px;
+      background: var(--surface-alt);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    .add-person-box {
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .add-person-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .add-person-row .input {
+      min-height: 46px;
+    }
+
+    .add-person-row .btn {
+      min-height: 46px;
+      width: auto;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    /* Summary Preview */
+    .preview-card {
+      background: #e7f8ee;
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #0f172a;
+      margin-bottom: 18px;
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .section-block {
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-block:first-of-type {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .section-title {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .section-desc {
+      margin: 0 0 12px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .code-box {
+      width: 100%;
+      min-height: 170px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #0f172a;
+      color: #e2e8f0;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button id="btn-back" class="icon-btn hidden" type="button" aria-label="Voltar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="brand">
+        <div class="brand-title">Escala de Culto</div>
+        <div id="step-counter" class="step-counter">Passo 1 de 11</div>
+      </div>
+      <button id="btn-settings" class="icon-btn" type="button" aria-label="Configurações">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </header>
+
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill" style="width: 9%"></div>
+    </div>
+
+    <main id="screen" class="card"></main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settings-title" class="modal-title">Configurações</h2>
+        <button id="btn-close-settings" class="icon-btn" type="button" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="section-block">
+        <h3 class="section-title">Gerar código da lista oficial</h3>
+        <p class="section-desc">Junta as pessoas oficiais com as que você adicionou neste aparelho.</p>
+        <button id="btn-generate-code" class="btn btn-primary btn-sm" type="button">Gerar código da lista</button>
+        <div id="generated-code-area" style="display: none; margin-top: 12px;">
+          <textarea id="generated-code-text" class="code-box" readonly></textarea>
+          <button id="btn-copy-code" class="btn btn-success btn-sm" type="button">Copiar código</button>
+          <p class="section-desc" style="margin-top: 10px; margin-bottom: 0;">
+            Cole este trecho no arquivo, substituindo a lista atual, e publique novamente para que todos vejam as novas pessoas.
+          </p>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h3 class="section-title">Exportar / Importar backup</h3>
+        <p class="section-desc">Salve ou restaure as pessoas adicionadas neste aparelho e os nomes de culto usados.</p>
+        <div class="actions-row">
+          <button id="btn-export-backup" class="btn btn-secondary btn-sm" type="button" style="width: 100%;">Exportar JSON</button>
+          <button id="btn-import-backup" class="btn btn-secondary btn-sm" type="button" style="width: 100%;">Importar JSON</button>
+        </div>
+        <input id="import-file-input" type="file" accept=".json,application/json" style="display: none;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-header">
+        <h2 id="confirm-title" class="modal-title">Remover pessoa?</h2>
+      </div>
+      <p id="confirm-message" class="section-desc" style="font-size: 0.95rem; color: var(--text);"></p>
+      <div class="actions-row" style="margin-top: 16px;">
+        <button id="btn-confirm-cancel" class="btn btn-secondary" type="button">Cancelar</button>
+        <button id="btn-confirm-ok" class="btn btn-danger" type="button">Remover</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // LISTA OFICIAL DE PESSOAS (visível em TODOS os aparelhos)
+    // Para adicionar, editar ou remover pessoas permanentemente para toda a equipe:
+    // altere os nomes abaixo, salve o arquivo e publique novamente.
+    // =========================================================================
+    const PESSOAS_PADRAO = {
+      ministro:   ["Gabriel", "Pr. Rodrigo", "Edenir", "Pra. Kassia", "Pr. Willian", "Pr. Domício", "Sheila"],
+      backvocal1: ["Gabriel", "Pr. Rodrigo", "Edenir", "Pra. Kassia", "Pr. Willian", "Pr. Domício", "Sheila", "Mariana", "Pra. Mara", "Pra. Simone"],
+      backvocal2: ["Gabriel", "Pr. Rodrigo", "Edenir", "Pra. Kassia", "Pr. Willian", "Pr. Domício", "Sheila", "Mariana", "Pra. Mara", "Pra. Simone"],
+      teclado:    ["Edenir", "Gabriel - Black", "Pr. Willian"],
+      violao:     ["Pr. Domício", "Gabriel"],
+      baixo:      ["Vagner", "Gabriel"],
+      guitarra:   ["Samuel", "JP"],
+      bateria:    ["Felipe", "Gabriel - Black"]
+    };
+
+    // =========================================================================
+    // Configuração das categorias (ordem fixa da escala)
+    // =========================================================================
+    const CATEGORIAS = [
+      { key: "ministro",   label: "Ministro",    emoji: "🎤" },
+      { key: "backvocal1", label: "Backvocal 1", emoji: "🎶" },
+      { key: "backvocal2", label: "Backvocal 2", emoji: "🎶" },
+      { key: "teclado",    label: "Teclado",     emoji: "🎹" },
+      { key: "violao",     label: "Violão",      emoji: "🎸" },
+      { key: "baixo",      label: "Baixo",       emoji: "🎸" },
+      { key: "guitarra",   label: "Guitarra",    emoji: "🎸" },
+      { key: "bateria",    label: "Bateria",     emoji: "🥁" }
+    ];
+
+    const DIAS_SEMANA = [
+      "Domingo",
+      "Segunda-feira",
+      "Terça-feira",
+      "Quarta-feira",
+      "Quinta-feira",
+      "Sexta-feira",
+      "Sábado"
+    ];
+
+    const SUGESTOES_FIXAS = ["Culto de Domingo", "Culto de Quarta"];
+
+    const STORAGE_KEYS = {
+      pessoasLocais: "escala_culto_pessoas_locais_v1",
+      pessoasRemovidas: "escala_culto_pessoas_removidas_v1",
+      nomesCulto: "escala_culto_nomes_v1"
+    };
+
+    // Total de passos: Data (0) + Nome (1) + 8 Categorias (2..9) + Resumo (10) = 11 passos
+    const TOTAL_STEPS = 2 + CATEGORIAS.length + 1;
+
+    // Estado da sessão atual
+    const state = {
+      step: 0,
+      data: "",
+      nomeCulto: "",
+      selecoes: {},
+      editMode: false,
+      showAddForm: false
+    };
+
+    let toastTimer = null;
+    let pendingConfirmAction = null;
+
+    // =========================================================================
+    // Persistência local (localStorage)
+    // =========================================================================
+    function createEmptyLocalPeople() {
+      const obj = {};
+      CATEGORIAS.forEach((c) => { obj[c.key] = []; });
+      return obj;
+    }
+
+    function loadLocalPeople() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.pessoasLocais);
+        if (!raw) return createEmptyLocalPeople();
+        const parsed = JSON.parse(raw);
+        const result = createEmptyLocalPeople();
+        CATEGORIAS.forEach((c) => {
+          if (Array.isArray(parsed[c.key])) {
+            result[c.key] = parsed[c.key]
+              .map((n) => String(n).trim())
+              .filter(Boolean);
+          }
+        });
+        return result;
+      } catch {
+        return createEmptyLocalPeople();
+      }
+    }
+
+    function saveLocalPeople(data) {
+      localStorage.setItem(STORAGE_KEYS.pessoasLocais, JSON.stringify(data));
+    }
+
+    function loadRemovedPeople() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.pessoasRemovidas);
+        if (!raw) return createEmptyLocalPeople();
+        const parsed = JSON.parse(raw);
+        const result = createEmptyLocalPeople();
+        CATEGORIAS.forEach((c) => {
+          if (Array.isArray(parsed[c.key])) {
+            result[c.key] = parsed[c.key]
+              .map((n) => String(n).trim())
+              .filter(Boolean);
+          }
+        });
+        return result;
+      } catch {
+        return createEmptyLocalPeople();
+      }
+    }
+
+    function saveRemovedPeople(data) {
+      localStorage.setItem(STORAGE_KEYS.pessoasRemovidas, JSON.stringify(data));
+    }
+
+    function loadUsedNames() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.nomesCulto);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed)
+          ? parsed.map((n) => String(n).trim()).filter(Boolean)
+          : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsedName(nome) {
+      const clean = nome.trim();
+      if (!clean) return;
+      const existing = loadUsedNames();
+      const norm = normalizeText(clean);
+      const alreadyExists =
+        SUGESTOES_FIXAS.some((s) => normalizeText(s) === norm) ||
+        existing.some((s) => normalizeText(s) === norm);
+      if (!alreadyExists) {
+        const updated = [clean, ...existing].slice(0, 12);
+        localStorage.setItem(STORAGE_KEYS.nomesCulto, JSON.stringify(updated));
+      }
+    }
+
+    // =========================================================================
+    // Utilitários
+    // =========================================================================
+    function normalizeText(str) {
+      return String(str).trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 2800);
+    }
+
+    function toInputDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayDateString() {
+      return toInputDate(new Date());
+    }
+
+    function getNextWeekdayDateString(targetDay) {
+      const now = new Date();
+      const currentDay = now.getDay();
+      let diff = (targetDay - currentDay + 7) % 7;
+      if (diff === 0) diff = 7;
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+      return toInputDate(target);
+    }
+
+    function formatDatePtBr(dateStr) {
+      // Split direto evita erro de fuso horário ao converter YYYY-MM-DD
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const weekday = DIAS_SEMANA[dt.getDay()];
+      const dd = String(d).padStart(2, "0");
+      const mm = String(m).padStart(2, "0");
+      return `${weekday}, ${dd}/${mm}/${y}`;
+    }
+
+    function getCategoryPeople(catKey) {
+      const official = Array.isArray(PESSOAS_PADRAO[catKey]) ? PESSOAS_PADRAO[catKey] : [];
+      const local = loadLocalPeople()[catKey] || [];
+      const removedSet = new Set(
+        (loadRemovedPeople()[catKey] || []).map((n) => normalizeText(n))
+      );
+      const seen = new Set();
+      const list = [];
+
+      official.forEach((raw) => {
+        const name = String(raw).trim();
+        const key = normalizeText(name);
+        if (name && !removedSet.has(key) && !seen.has(key)) {
+          seen.add(key);
+          list.push({ name, isLocal: false });
+        }
+      });
+
+      local.forEach((raw) => {
+        const name = String(raw).trim();
+        const key = normalizeText(name);
+        if (name && !seen.has(key)) {
+          seen.add(key);
+          list.push({ name, isLocal: true });
+        }
+      });
+
+      return list;
+    }
+
+    function copyTextToClipboard(text, successMsg = "Copiado!") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(successMsg),
+          () => fallbackCopy(text, successMsg)
+        );
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch {
+        showToast("Não foi possível copiar automaticamente.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function buildFinalMessage() {
+      const header = `*${state.nomeCulto.trim()}*\n📅 ${formatDatePtBr(state.data)}`;
+      const lines = CATEGORIAS.map((cat) => {
+        const person = (state.selecoes[cat.key] || "").trim();
+        return person ? `${cat.emoji} ${cat.label}: ${person}` : `${cat.emoji} ${cat.label}:`;
+      });
+      return `${header}\n\n${lines.join("\n")}`;
+    }
+
+    function buildOfficialCodeString() {
+      const entries = CATEGORIAS.map((cat, idx) => {
+        const people = getCategoryPeople(cat.key).map((p) => p.name);
+        const pad = " ".repeat(Math.max(1, 11 - cat.key.length));
+        const comma = idx < CATEGORIAS.length - 1 ? "," : "";
+        return `  ${cat.key}:${pad}${JSON.stringify(people)}${comma}`;
+      });
+      return `const PESSOAS_PADRAO = {\n${entries.join("\n")}\n};`;
+    }
+
+    // =========================================================================
+    // Navegação e Renderização
+    // =========================================================================
+    function goToStep(newStep) {
+      state.step = Math.max(0, Math.min(TOTAL_STEPS - 1, newStep));
+      state.editMode = false;
+      state.showAddForm = false;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateHeader() {
+      const btnBack = document.getElementById("btn-back");
+      const counter = document.getElementById("step-counter");
+      const progress = document.getElementById("progress-fill");
+
+      btnBack.classList.toggle("hidden", state.step === 0);
+      counter.textContent = `Passo ${state.step + 1} de ${TOTAL_STEPS}`;
+      const pct = Math.round(((state.step + 1) / TOTAL_STEPS) * 100);
+      progress.style.width = `${pct}%`;
+    }
+
+    function render() {
+      updateHeader();
+      const screen = document.getElementById("screen");
+
+      if (state.step === 0) {
+        renderStepDate(screen);
+      } else if (state.step === 1) {
+        renderStepName(screen);
+      } else if (state.step >= 2 && state.step < 2 + CATEGORIAS.length) {
+        renderStepCategory(screen, CATEGORIAS[state.step - 2]);
+      } else {
+        renderStepSummary(screen);
+      }
+    }
+
+    // Passo 1: Data
+    function renderStepDate(container) {
+      const todayStr = getTodayDateString();
+      const nextSunStr = getNextWeekdayDateString(0);
+      const nextWedStr = getNextWeekdayDateString(3);
+
+      container.innerHTML = `
+        <div class="step-header">
+          <div class="step-badge">📅 Passo 1</div>
+          <h1 class="step-title">Qual é a data do culto?</h1>
+          <p class="step-subtitle">Escolha no calendário ou use um atalho abaixo.</p>
+        </div>
+
+        <div class="field-group">
+          <input id="date-input" class="input" type="date" value="${escapeHtml(state.data)}" />
+          <div id="date-error" class="error-text" style="display: none;">Escolha uma data para continuar.</div>
+        </div>
+
+        <div class="chips-label">Atalhos rápidos</div>
+        <div class="chips-wrap">
+          <button type="button" class="chip-btn ${state.data === todayStr ? "active" : ""}" data-date="${todayStr}">Hoje</button>
+          <button type="button" class="chip-btn ${state.data === nextSunStr ? "active" : ""}" data-date="${nextSunStr}">Próximo domingo</button>
+          <button type="button" class="chip-btn ${state.data === nextWedStr ? "active" : ""}" data-date="${nextWedStr}">Próxima quarta</button>
+        </div>
+
+        <div class="spacer"></div>
+        <button id="btn-next-date" class="btn btn-primary" type="button">Avançar</button>
+      `;
+
+      const dateInput = document.getElementById("date-input");
+      const dateError = document.getElementById("date-error");
+
+      dateInput.addEventListener("change", () => {
+        state.data = dateInput.value;
+        dateError.style.display = "none";
+        render();
+      });
+
+      container.querySelectorAll("[data-date]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.data = btn.getAttribute("data-date");
+          render();
+        });
+      });
+
+      document.getElementById("btn-next-date").addEventListener("click", () => {
+        state.data = dateInput.value;
+        if (!state.data) {
+          dateError.style.display = "block";
+          dateInput.focus();
+          return;
+        }
+        goToStep(1);
+      });
+    }
+
+    // Passo 2: Nome da escala
+    function renderStepName(container) {
+      const used = loadUsedNames();
+      const suggestions = [...SUGESTOES_FIXAS];
+      used.forEach((u) => {
+        if (!suggestions.some((s) => normalizeText(s) === normalizeText(u))) {
+          suggestions.push(u);
+        }
+      });
+
+      container.innerHTML = `
+        <div class="step-header">
+          <div class="step-badge">⛪ Passo 2</div>
+          <h1 class="step-title">Nome do culto</h1>
+          <p class="step-subtitle">Digite ou toque em uma sugestão abaixo.</p>
+        </div>
+
+        <div class="field-group">
+          <input id="name-input" class="input" type="text" placeholder="Ex.: Culto de Domingo" value="${escapeHtml(state.nomeCulto)}" maxlength="80" />
+          <div id="name-error" class="error-text" style="display: none;">Informe o nome do culto para continuar.</div>
+        </div>
+
+        <div class="chips-label">Sugestões</div>
+        <div class="chips-wrap">
+          ${suggestions
+            .map(
+              (s) =>
+                `<button type="button" class="chip-btn ${normalizeText(state.nomeCulto) === normalizeText(s) ? "active" : ""}" data-name="${escapeHtml(s)}">${escapeHtml(s)}</button>`
+            )
+            .join("")}
+        </div>
+
+        <div class="spacer"></div>
+        <button id="btn-next-name" class="btn btn-primary" type="button">Avançar</button>
+      `;
+
+      const nameInput = document.getElementById("name-input");
+      const nameError = document.getElementById("name-error");
+
+      nameInput.addEventListener("input", () => {
+        state.nomeCulto = nameInput.value;
+        nameError.style.display = "none";
+      });
+
+      nameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("btn-next-name").click();
+        }
+      });
+
+      container.querySelectorAll("[data-name]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.nomeCulto = btn.getAttribute("data-name");
+          nameInput.value = state.nomeCulto;
+          nameError.style.display = "none";
+          container.querySelectorAll("[data-name]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      document.getElementById("btn-next-name").addEventListener("click", () => {
+        state.nomeCulto = nameInput.value.trim();
+        if (!state.nomeCulto) {
+          nameError.style.display = "block";
+          nameInput.focus();
+          return;
+        }
+        saveUsedName(state.nomeCulto);
+        goToStep(2);
+      });
+    }
+
+    // Passos 3 a 10: Categorias
+    function renderStepCategory(container, cat) {
+      const people = getCategoryPeople(cat.key);
+      const selected = state.selecoes[cat.key] || "";
+
+      const peopleHtml = people.length
+        ? people
+            .map((p) => {
+              const isSelected = selected && normalizeText(selected) === normalizeText(p.name);
+              return `
+                <div class="person-row">
+                  <button type="button" class="person-btn ${isSelected ? "selected" : ""}" data-select-person="${escapeHtml(p.name)}">
+                    <span class="person-meta">
+                      <span>${escapeHtml(p.name)}</span>
+                      ${p.isLocal ? '<span class="local-badge">só neste aparelho</span>' : ""}
+                    </span>
+                    ${isSelected ? '<span class="check-pill">✓ Selecionado</span>' : ""}
+                  </button>
+                  ${
+                    state.editMode
+                      ? `<button type="button" class="delete-btn local" data-delete-person="${escapeHtml(p.name)}" data-is-local="${p.isLocal ? "1" : "0"}" aria-label="Remover ${escapeHtml(p.name)}">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                        </button>`
+                      : ""
+                  }
+                </div>
+              `;
+            })
+            .join("")
+        : `<div class="empty-box">Ninguém cadastrado em <strong>${escapeHtml(cat.label)}</strong> ainda. Adicione a primeira pessoa abaixo!</div>`;
+
+      container.innerHTML = `
+        <div class="step-header">
+          <div class="step-badge">${cat.emoji} ${escapeHtml(cat.label)}</div>
+          <h1 class="step-title">Quem vai tocar/servir?</h1>
+          <p class="step-subtitle">Toque em um nome para selecionar e avançar.</p>
+        </div>
+
+        <div class="people-toolbar">
+          <span class="chips-label" style="margin: 0;">Pessoas disponíveis</span>
+          ${
+            people.length
+              ? `<button id="btn-toggle-edit" type="button" class="text-link-btn">${state.editMode ? "Concluir edição" : "Editar lista"}</button>`
+              : ""
+          }
+        </div>
+
+        <div class="people-list">${peopleHtml}</div>
+
+        <button id="btn-skip-cat" type="button" class="btn btn-secondary" style="margin-bottom: 10px;">
+          Ninguém / Deixar vazio
+        </button>
+
+        ${
+          state.showAddForm
+            ? `
+            <div class="add-person-box">
+              <div class="chips-label" style="margin: 0;">Nova pessoa em ${escapeHtml(cat.label)}</div>
+              <div class="add-person-row">
+                <input id="new-person-input" class="input" type="text" placeholder="Nome da pessoa" maxlength="50" />
+                <button id="btn-confirm-add" class="btn btn-primary" type="button">Adicionar</button>
+              </div>
+              <div id="add-error" class="error-text" style="display: none;">Digite um nome válido.</div>
+            </div>
+          `
+            : `<button id="btn-open-add" type="button" class="btn btn-ghost">+ Adicionar nova pessoa</button>`
+        }
+      `;
+
+      // Selecionar pessoa e avançar automaticamente
+      container.querySelectorAll("[data-select-person]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selecoes[cat.key] = btn.getAttribute("data-select-person");
+          goToStep(state.step + 1);
+        });
+      });
+
+      // Alternar modo de edição
+      const toggleEdit = document.getElementById("btn-toggle-edit");
+      if (toggleEdit) {
+        toggleEdit.addEventListener("click", () => {
+          state.editMode = !state.editMode;
+          render();
+        });
+      }
+
+      // Lixeira (permite remover qualquer pessoa)
+      container.querySelectorAll("[data-delete-person]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const name = btn.getAttribute("data-delete-person");
+          const isLocal = btn.getAttribute("data-is-local") === "1";
+
+          openConfirmModal(`Deseja remover "${name}" da lista?`, () => {
+            if (isLocal) {
+              const local = loadLocalPeople();
+              local[cat.key] = (local[cat.key] || []).filter(
+                (item) => normalizeText(item) !== normalizeText(name)
+              );
+              saveLocalPeople(local);
+            } else {
+              const removed = loadRemovedPeople();
+              const list = removed[cat.key] || [];
+              if (!list.some((item) => normalizeText(item) === normalizeText(name))) {
+                removed[cat.key] = [...list, name];
+                saveRemovedPeople(removed);
+              }
+            }
+
+            if (normalizeText(state.selecoes[cat.key] || "") === normalizeText(name)) {
+              delete state.selecoes[cat.key];
+            }
+            showToast(`"${name}" removido(a).`);
+            render();
+          });
+        });
+      });
+
+      // Ninguém / Deixar vazio
+      document.getElementById("btn-skip-cat").addEventListener("click", () => {
+        delete state.selecoes[cat.key];
+        goToStep(state.step + 1);
+      });
+
+      // Abrir formulário de adicionar
+      const btnOpenAdd = document.getElementById("btn-open-add");
+      if (btnOpenAdd) {
+        btnOpenAdd.addEventListener("click", () => {
+          state.showAddForm = true;
+          render();
+          const input = document.getElementById("new-person-input");
+          if (input) input.focus();
+        });
+      }
+
+      // Confirmar adição
+      const btnConfirmAdd = document.getElementById("btn-confirm-add");
+      if (btnConfirmAdd) {
+        const input = document.getElementById("new-person-input");
+        const addError = document.getElementById("add-error");
+
+        const handleAdd = () => {
+          const rawName = input.value.trim().replace(/\s+/g, " ");
+          if (!rawName) {
+            addError.style.display = "block";
+            input.focus();
+            return;
+          }
+
+          const existing = getCategoryPeople(cat.key).find(
+            (p) => normalizeText(p.name) === normalizeText(rawName)
+          );
+
+          if (existing) {
+            state.selecoes[cat.key] = existing.name;
+            showToast(`"${existing.name}" já estava na lista e foi selecionado(a).`);
+            goToStep(state.step + 1);
+            return;
+          }
+
+          const removed = loadRemovedPeople();
+          const wasRemoved = (removed[cat.key] || []).some(
+            (r) => normalizeText(r) === normalizeText(rawName)
+          );
+          if (wasRemoved) {
+            removed[cat.key] = removed[cat.key].filter(
+              (r) => normalizeText(r) !== normalizeText(rawName)
+            );
+            saveRemovedPeople(removed);
+          } else {
+            const local = loadLocalPeople();
+            local[cat.key] = [...(local[cat.key] || []), rawName];
+            saveLocalPeople(local);
+          }
+
+          state.selecoes[cat.key] = rawName;
+          goToStep(state.step + 1);
+        };
+
+        btnConfirmAdd.addEventListener("click", handleAdd);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleAdd();
+          }
+        });
+      }
+    }
+
+    // Passo 11: Resumo final
+    function renderStepSummary(container) {
+      const msg = buildFinalMessage();
+      const canShare = typeof navigator.share === "function";
+
+      container.innerHTML = `
+        <div class="step-header">
+          <div class="step-badge">✅ Escala pronta</div>
+          <h1 class="step-title">Resumo da escala</h1>
+          <p class="step-subtitle">Confira a mensagem e copie para enviar no WhatsApp.</p>
+        </div>
+
+        <div id="preview-message" class="preview-card">${escapeHtml(msg)}</div>
+
+        <div class="actions-stack">
+          <button id="btn-copy-msg" class="btn btn-success" type="button">
+            Copiar mensagem
+          </button>
+
+          ${
+            canShare
+              ? `<button id="btn-share-msg" class="btn btn-primary" type="button">Compartilhar</button>`
+              : ""
+          }
+
+          <div class="actions-row">
+            <button id="btn-edit-back" class="btn btn-secondary" type="button">Voltar e editar</button>
+            <button id="btn-new-schedule" class="btn btn-secondary" type="button">Nova escala</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-copy-msg").addEventListener("click", () => {
+        copyTextToClipboard(msg, "Copiado!");
+      });
+
+      const btnShare = document.getElementById("btn-share-msg");
+      if (btnShare) {
+        btnShare.addEventListener("click", async () => {
+          try {
+            await navigator.share({ text: msg });
+          } catch (err) {
+            if (err && err.name !== "AbortError") {
+              showToast("Não foi possível compartilhar.");
+            }
+          }
+        });
+      }
+
+      document.getElementById("btn-edit-back").addEventListener("click", () => {
+        goToStep(state.step - 1);
+      });
+
+      document.getElementById("btn-new-schedule").addEventListener("click", () => {
+        state.data = "";
+        state.nomeCulto = "";
+        state.selecoes = {};
+        goToStep(0);
+      });
+    }
+
+    // =========================================================================
+    // Modais (Configurações e Confirmação)
+    // =========================================================================
+    function openConfirmModal(message, onConfirm) {
+      pendingConfirmAction = onConfirm;
+      document.getElementById("confirm-message").textContent = message;
+      document.getElementById("confirm-modal").classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmAction = null;
+      document.getElementById("confirm-modal").classList.remove("open");
+    }
+
+    document.getElementById("btn-confirm-cancel").addEventListener("click", closeConfirmModal);
+    document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+      const action = pendingConfirmAction;
+      closeConfirmModal();
+      if (action) action();
+    });
+
+    const settingsModal = document.getElementById("settings-modal");
+    const generatedCodeArea = document.getElementById("generated-code-area");
+    const generatedCodeText = document.getElementById("generated-code-text");
+
+    document.getElementById("btn-settings").addEventListener("click", () => {
+      generatedCodeArea.style.display = "none";
+      settingsModal.classList.add("open");
+    });
+
+    document.getElementById("btn-close-settings").addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+    });
+
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.classList.remove("open");
+    });
+
+    document.getElementById("confirm-modal").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("confirm-modal")) closeConfirmModal();
+    });
+
+    document.getElementById("btn-generate-code").addEventListener("click", () => {
+      generatedCodeText.value = buildOfficialCodeString();
+      generatedCodeArea.style.display = "block";
+    });
+
+    document.getElementById("btn-copy-code").addEventListener("click", () => {
+      copyTextToClipboard(generatedCodeText.value, "Código copiado!");
+    });
+
+    // Exportar backup JSON
+    document.getElementById("btn-export-backup").addEventListener("click", () => {
+      const payload = {
+        versao: 1,
+        exportadoEm: new Date().toISOString(),
+        pessoasLocais: loadLocalPeople(),
+        pessoasRemovidas: loadRemovedPeople(),
+        nomesCulto: loadUsedNames()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-escala-culto-${getTodayDateString()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Backup exportado!");
+    });
+
+    // Importar backup JSON
+    const importInput = document.getElementById("import-file-input");
+    document.getElementById("btn-import-backup").addEventListener("click", () => {
+      importInput.value = "";
+      importInput.click();
+    });
+
+    importInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (!data || typeof data !== "object") throw new Error("Formato inválido");
+
+          if (data.pessoasLocais && typeof data.pessoasLocais === "object") {
+            const current = loadLocalPeople();
+            CATEGORIAS.forEach((cat) => {
+              const incoming = Array.isArray(data.pessoasLocais[cat.key]) ? data.pessoasLocais[cat.key] : [];
+              const merged = [...current[cat.key]];
+              incoming.forEach((raw) => {
+                const name = String(raw).trim();
+                const alreadyInOfficial = (PESSOAS_PADRAO[cat.key] || []).some(
+                  (o) => normalizeText(o) === normalizeText(name)
+                );
+                const alreadyInLocal = merged.some(
+                  (m) => normalizeText(m) === normalizeText(name)
+                );
+                if (name && !alreadyInOfficial && !alreadyInLocal) {
+                  merged.push(name);
+                }
+              });
+              current[cat.key] = merged;
+            });
+            saveLocalPeople(current);
+          }
+
+          if (data.pessoasRemovidas && typeof data.pessoasRemovidas === "object") {
+            const currentRem = loadRemovedPeople();
+            CATEGORIAS.forEach((cat) => {
+              const incoming = Array.isArray(data.pessoasRemovidas[cat.key]) ? data.pessoasRemovidas[cat.key] : [];
+              const merged = [...currentRem[cat.key]];
+              incoming.forEach((raw) => {
+                const name = String(raw).trim();
+                if (name && !merged.some((m) => normalizeText(m) === normalizeText(name))) {
+                  merged.push(name);
+                }
+              });
+              currentRem[cat.key] = merged;
+            });
+            saveRemovedPeople(currentRem);
+          }
+
+          if (Array.isArray(data.nomesCulto)) {
+            data.nomesCulto.forEach((n) => saveUsedName(String(n)));
+          }
+
+          showToast("Backup importado com sucesso!");
+          settingsModal.classList.remove("open");
+          render();
+        } catch {
+          showToast("Arquivo de backup inválido.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Botão voltar do header
+    document.getElementById("btn-back").addEventListener("click", () => {
+      if (state.step > 0) goToStep(state.step - 1);
+    });
+
+    // Inicialização
+    render();
+  </script>
+</body>
+</html>
